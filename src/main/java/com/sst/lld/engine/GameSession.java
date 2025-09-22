@@ -34,7 +34,7 @@ public class GameSession {
         int turn = 0;
 
         System.out.println("\n--- The Game Begins! ---");
-        board.printBoard();
+        board.printBoard(players);
 
         while (activePlayers.size() > 1) {
             Player current = activePlayers.get(turn % activePlayers.size());
@@ -46,7 +46,7 @@ public class GameSession {
             int newPos = board.movePlayer(current, roll);
 
             System.out.println(current.getName() + " moved to position: " + newPos);
-            board.printBoard();
+            board.printBoard(players);
 
             if (newPos == board.getLastCell()) {
                 System.out.println("Congrats! " + current.getName() + " has finished the game!");

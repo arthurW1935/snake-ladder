@@ -7,36 +7,34 @@ public class Board {
     private static Board instance;
     private final int size;
     private final int lastCell;
-    private final Map<Integer, IBoardEntity> jumps = new HashMap<>();
-    private final List<Player> players;
+    private final Map<Integer, IBoardEntity> boardEntityMap = new HashMap<>();
     private final Random rand = new Random();
 
-    private Board(int n, List<Player> players) {
+    private Board(int n) {
         this.size = n;
         this.lastCell = n*n;
-        this.players = players;
-        generateJumps();
+        generateEntity();
     }
 
     public static Board getInstance(int n, List<Player> players) {
         if (instance == null) {
             synchronized (Board.class) {
                 if (instance == null) {
-                    instance = new Board(n, players);
+                    instance = new Board(n);
                 }
             }
         }
         return instance;
     }
 
-    private void generateJumps() {
+    private void generateEntity() {
         int total = rand.nextInt(size) + 1;
         for (int i = 0; i < total; i++) {
             int start = rand.nextInt(lastCell - 1) + 1;
             int end = rand.nextInt(lastCell - 1) + 1;
-            if (start == end || jumps.containsKey(start)) continue;
+            if (start == end || boardEntityMap.containsKey(start)) continue;
             IBoardEntity jump = (start > end) ? new Snake(start, end) : new Ladder(start, end);
-            jumps.put(jump.from(), jump);
+            boardEntityMap.put(jump.from(), jump);
         }
     }
 
@@ -44,7 +42,7 @@ public class Board {
         int pos = player.getPosition() + roll;
         if (pos > lastCell) pos = lastCell;
 
-        IBoardEntity j = jumps.get(pos);
+        IBoardEntity j = boardEntityMap.get(pos);
         if (j != null) {
             System.out.println(j.getMessage());
             pos = j.to();
@@ -54,7 +52,7 @@ public class Board {
         return pos;
     }
 
-    public void printBoard() {
+    public void printBoard(List<Player> players) {
         System.out.println("\n--- Board ---");
         for (int r = size; r >= 1; r--) {
             for (int c = 1; c <= size; c++) {
@@ -64,7 +62,7 @@ public class Board {
 
                 StringBuilder sb = new StringBuilder(String.format("%3d", cell));
 
-                IBoardEntity j = jumps.get(cell);
+                IBoardEntity j = boardEntityMap.get(cell);
                 if (j != null) sb.append(j instanceof Snake ? "S→" : "L→").append(j.to());
 
                 List<String> occupants = new ArrayList<>();
