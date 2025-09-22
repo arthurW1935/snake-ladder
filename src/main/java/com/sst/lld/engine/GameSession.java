@@ -42,10 +42,16 @@ public class GameSession {
             System.out.println("=== Turn: " + (turn + 1) + " ===");
             System.out.println(current.getName() + "'s turn (Position: " + current.getPosition() + ")");
 
-            int roll = handlePlayerTurn(current);
+            int roll = current.takeTurn(diceSet);
+            int oldPos = current.getPosition();
             int newPos = board.movePlayer(current, roll);
 
-            System.out.println(current.getName() + " moved to position: " + newPos);
+            if (newPos != oldPos) {
+                System.out.println(current.getName() + " moved to position: " + newPos);
+            }
+            else{
+                System.out.println("No movement possible. Position: " + newPos);
+            }
             board.printBoard(players);
 
             if (newPos == board.getLastCell()) {
@@ -68,51 +74,6 @@ public class GameSession {
 
         if (!activePlayers.isEmpty()) {
             System.out.println("  " + (finishedPlayers.size() + 1) + ". " + activePlayers.get(0).getName());
-        }
-    }
-
-    private int handlePlayerTurn(Player current) {
-        if (current instanceof HumanPlayer) {
-            return handleHumanTurn((HumanPlayer) current, diceSet);
-        } else if (current instanceof BotPlayer) {
-            return handleBotTurn((BotPlayer) current, diceSet);
-        } else {
-            return current.takeTurn(diceSet);
-        }
-    }
-
-    private int handleBotTurn(BotPlayer player, DiceSet diceSet) {
-        try {
-            Thread.sleep(500);
-        } catch (InterruptedException ignored) {}
-
-        int roll = diceSet.roll();
-        System.out.println(player.getName() + " (Bot) rolled: " + roll);
-
-        return roll;
-    }
-
-    private int handleHumanTurn(HumanPlayer player, DiceSet diceSet) {
-
-        System.out.println();
-        System.out.print(player.getName() + ", press Enter to roll dice... ");
-
-        waitForEnterKey();
-
-        int roll = diceSet.roll();
-        System.out.println(player.getName() + " rolled: " + roll);
-
-        return roll;
-    }
-
-    private void waitForEnterKey() {
-        try {
-            while (true) {
-                String input = scanner.nextLine();
-                break;
-            }
-        } catch (Exception e) {
-            System.out.println("Input error, continuing...");
         }
     }
 
@@ -148,8 +109,8 @@ public class GameSession {
                 throw new IllegalStateException("Cannot build a game with no players");
             }
 
-            DiceSet diceSet = DiceSet.getInstance(this.numDice);
-            Board board = Board.getInstance(this.boardSize, this.players);
+            DiceSet diceSet = new DiceSet(this.numDice);
+            Board board = new Board(this.boardSize);
             return new GameSession(boardSize, board, this.players, diceSet);
         }
     }

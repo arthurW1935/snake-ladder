@@ -4,27 +4,15 @@ import com.sst.lld.player.Player;
 import java.util.*;
 
 public class Board {
-    private static Board instance;
     private final int size;
     private final int lastCell;
     private final Map<Integer, IBoardEntity> boardEntityMap = new HashMap<>();
     private final Random rand = new Random();
 
-    private Board(int n) {
+    public Board(int n) {
         this.size = n;
         this.lastCell = n*n;
         generateEntity();
-    }
-
-    public static Board getInstance(int n, List<Player> players) {
-        if (instance == null) {
-            synchronized (Board.class) {
-                if (instance == null) {
-                    instance = new Board(n);
-                }
-            }
-        }
-        return instance;
     }
 
     private void generateEntity() {
@@ -40,7 +28,7 @@ public class Board {
 
     public int movePlayer(Player player, int roll) {
         int pos = player.getPosition() + roll;
-        if (pos > lastCell) pos = lastCell;
+        if (pos > lastCell) return player.getPosition();
 
         IBoardEntity j = boardEntityMap.get(pos);
         if (j != null) {

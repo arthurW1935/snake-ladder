@@ -3,24 +3,12 @@ package com.sst.lld.dice;
 import java.util.Random;
 
 public class DiceSet {
-    private static volatile DiceSet instance;
     private final int diceCount;
     private static final int FACES = 6;
     private final Random rand = new Random();
 
-    private DiceSet(int count) {
+    public DiceSet(int count) {
         this.diceCount = count;
-    }
-
-    public static DiceSet getInstance(int count) {
-        if (instance == null) {
-            synchronized (DiceSet.class) {
-                if (instance == null) {
-                    instance = new DiceSet(count);
-                }
-            }
-        }
-        return instance;
     }
 
     private int rollOne(){
