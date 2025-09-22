@@ -10,7 +10,7 @@ public abstract class Player {
     public Player(String id, String name) {
         this.id = id;
         this.name = name;
-        this.position = 1;
+        this.position = 0;
     }
 
     public String getId() { return id; }

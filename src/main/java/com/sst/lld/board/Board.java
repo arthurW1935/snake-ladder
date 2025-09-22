@@ -75,6 +75,9 @@ public class Board {
             }
             System.out.println();
         }
+        List<String> notStartedPlayers = new ArrayList<>();
+        for (Player p : players) if (p.getPosition() == 0) notStartedPlayers.add(p.getId());
+        if (!notStartedPlayers.isEmpty()) System.out.println(notStartedPlayers);
         System.out.println("-------------\n");
     }
 
